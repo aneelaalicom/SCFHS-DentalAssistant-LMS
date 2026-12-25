@@ -30,7 +30,7 @@ export function LoginPage({ onAuthenticated }: LoginPageProps) {
         if (!active) {
           return;
         }
-        if (!status.configured) {
+        if (!status.configured && status.setupSupported !== false) {
           setIsSetupMode(true);
           setUsername(status.username);
         }

@@ -22,15 +22,22 @@ async function parseError(res: Response): Promise<ApiError> {
   let message = 'Request failed. Please try again.';
   let needsSetup: boolean | undefined;
   try {
-    const data = (await res.json()) as { error?: string; needsSetup?: boolean };
-    if (typeof data.error === 'string' && data.error.trim().length > 0) {
-      message = data.error;
-    }
-    if (typeof data.needsSetup === 'boolean') {
-      needsSetup = data.needsSetup;
+    const text = await res.text();
+    if (text) {
+      const data = JSON.parse(text) as { error?: string; needsSetup?: boolean };
+      if (typeof data.error === 'string' && data.error.trim().length > 0) {
+        message = data.error;
+      }
+      if (typeof data.needsSetup === 'boolean') {
+        needsSetup = data.needsSetup;
+      }
+    } else if (res.status === 404 || res.status === 405) {
+      message = `Authentication server is unavailable on this deployment (HTTP ${res.status}).`;
     }
   } catch {
-    // Keep default message when response body is not JSON.
+    if (res.status === 404 || res.status === 405) {
+      message = `Authentication server is unavailable on this deployment (HTTP ${res.status}).`;
+    }
   }
   return new ApiError(message, res.status, needsSetup);
 }

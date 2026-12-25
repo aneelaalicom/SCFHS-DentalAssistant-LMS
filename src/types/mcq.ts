@@ -25,6 +25,7 @@ export interface AnswerFeedback {
 export interface AuthStatusResponse {
   configured: boolean;
   username: string;
+  setupSupported?: boolean;
 }
 
 export interface AuthSessionResponse {
